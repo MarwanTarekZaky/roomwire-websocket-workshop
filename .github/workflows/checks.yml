@@ -1,0 +1,24 @@
+name: Workshop checks
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check workbook links and JSON examples
+        run: node --test workshop/workbook.test.mjs
+      - name: Install learner dependencies and run application tests
+        if: ${{ hashFiles('package.json', 'package-lock.json', 'test/*.test.js') != '' }}
+        run: |
+          npm ci
+          npm test
